@@ -200,6 +200,15 @@ def handle_connection(client, addr):
     except Exception:
         pass
 
+
+# Resolve relative or absolute paths against the current working directory
+def _resolve_path(current_cwd, target):
+    if target == "..":
+        return "/".join(current_cwd.rstrip("/").split("/")[:-1]) or "/"
+    if target.startswith("/"):
+        return target
+    return f"{current_cwd.rstrip('/')}/{target}"
+
 # provides believable but harmless responses to common commands
 def emulate_command(cmd, server=None):
     parts = cmd.split()
@@ -226,24 +235,12 @@ def emulate_command(cmd, server=None):
     if parts[0] == "cd":
         target = parts[1] if len(parts) > 1 else "/"
         current_cwd = server.cwd if server else "/"
+        new_path = _resolve_path(current_cwd, target)
 
-        if target == "..":
-            new_cwd = "/".join(current_cwd.rstrip("/").split("/")[:-1]) or "/"
+        if new_path in FAKE_FS:
             if server:
-                server.cwd = new_cwd
+                server.cwd = new_path
             return ""
-
-        if target.startswith("/"):
-            if target in FAKE_FS:
-                if server:
-                    server.cwd = target
-                return ""
-        else:
-            new_path = f"{current_cwd.rstrip('/')}/{target}"
-            if new_path in FAKE_FS:
-                if server:
-                    server.cwd = new_path
-                return ""
 
         return f"bash: cd: {target}: No such file or directory"
 
@@ -260,10 +257,9 @@ def emulate_command(cmd, server=None):
 
         file_path = parts[1]
         current_cwd = server.cwd if server else "/"
-        if not file_path.startswith("/"):
-            file_path = f"{current_cwd.rstrip('/')}/{file_path}"
+        resolved_path = _resolve_path(current_cwd, file_path)
 
-        return FILE_CONTENTS.get(file_path, "Permission denied")
+        return FILE_CONTENTS.get(resolved_path, "Permission denied")
 
     # Echo
     if parts[0] == "echo":
