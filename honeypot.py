@@ -312,4 +312,15 @@ if __name__ == "__main__":
 
 def load_env_defaults(path: str) -> dict:
     """Loads environment defaults from file path."""
-    raise NotImplementedError("load_env_defaults not implemented")
+    defaults = {}
+    with open(path, "r") as f:
+        for line in f:
+            stripped = line.strip()
+            # skip empty lines and comment lines
+            if not stripped or stripped.startswith("#"):
+                continue
+            if "=" not in stripped:
+                continue
+            key, value = stripped.split("=", 1)
+            defaults[key.strip()] = value.strip()
+    return defaults
