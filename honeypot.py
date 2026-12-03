@@ -311,5 +311,18 @@ if __name__ == "__main__":
     start_honeypot()
 
 def load_env_defaults(path: str) -> dict:
-    """Loads environment defaults from file path."""
-    raise NotImplementedError("load_env_defaults not implemented")
+    # load key value pairs from env file
+    # return empty dict if file is missing
+    defaults = {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if "=" in line:
+                    key, value = line.split("=", 1)
+                    defaults[key.strip()] = value.strip()
+    except FileNotFoundError:
+        pass
+    return defaults
