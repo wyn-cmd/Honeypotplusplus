@@ -309,3 +309,7 @@ def start_honeypot():
 
 if __name__ == "__main__":
     start_honeypot()
+
+def load_env_defaults(path: str) -> dict:
+    """Loads environment defaults from file path."""
+    raise NotImplementedError("load_env_defaults not implemented")
