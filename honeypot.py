@@ -46,6 +46,10 @@ def load_or_create_host_key(path):
     if os.path.exists(path):
         return paramiko.RSAKey(filename=path)
 
+    # Create missing parent directories before writing the new host key.
+    parent_dir = os.path.dirname(path)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
     key = paramiko.RSAKey.generate(2048)
     key.write_private_key_file(path)
     return key
