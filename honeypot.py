@@ -43,10 +43,16 @@ UNAME_A = f"{SYSTEM} {NODE} {RELEASE} {VERSION} {MACHINE}"
 # Load an existing SSH host key if present.
 # Otherwise, generate and store a new one.
 def load_or_create_host_key(path):
+    if not isinstance(path, str) or not path.strip():
+        raise ValueError("path must be a non-empty string")
     if os.path.exists(path):
         return paramiko.RSAKey(filename=path)
 
     key = paramiko.RSAKey.generate(2048)
+    # Create parent directory if needed so nested key paths can be written
+    parent_dir = os.path.dirname(path)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
     key.write_private_key_file(path)
     return key
 
