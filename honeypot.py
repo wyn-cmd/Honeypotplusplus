@@ -61,6 +61,12 @@ os.makedirs("logs", exist_ok=True)
 # defines how the SSH server behaves during authentication & session setup. It subclasses Paramiko's ServerInterface.
 class HoneypotSSH(paramiko.ServerInterface):
     def __init__(self, addr):
+        if not isinstance(addr, (tuple, list)) or len(addr) != 2:
+            raise ValueError("addr must be a 2-item tuple or list")
+        if not isinstance(addr[0], str) or not addr[0]:
+            raise ValueError("addr host must be a non-empty string")
+        if isinstance(addr[1], bool) or not isinstance(addr[1], int) or not (1 <= addr[1] <= 65535):
+            raise ValueError("addr port must be an integer between 1 and 65535")
         self.addr = addr
         self.event = threading.Event()
         self.commands = []
