@@ -70,6 +70,11 @@ class HoneypotSSH(paramiko.ServerInterface):
 
     # Accept ANY username/password
     def check_auth_password(self, username, password):
+        # Reject invalid or null-byte credentials before storing them
+        if not isinstance(username, str) or not username.strip() or "\x00" in username:
+            return paramiko.AUTH_FAILED
+        if not isinstance(password, str) or "\x00" in password:
+            return paramiko.AUTH_FAILED
         self.username = username
         self.password = password
         return paramiko.AUTH_SUCCESSFUL  # accept everything
